@@ -5,6 +5,7 @@
   "description": "Playwright tests for the public Stackstash site",
   "scripts": {
     "test": "playwright test",
+    "test:api": "playwright test tests/api.spec.ts",
     "test:headed": "playwright test --headed"
   },
   "devDependencies": {

@@ -8,6 +8,20 @@ function headerLink(page: Page, name: RegExp) {
   return page.locator("header").getByRole("link", { name });
 }
 
+async function openFirstDetail(page: Page, section: "tools" | "stacks") {
+  const href = await page.locator(`main a[href^="/${section}/"]`).evaluateAll((links) =>
+    links
+      .map((link) => link.getAttribute("href") || "")
+      .find((href) => /^\/[^/]+\/[^/]+$/.test(href)),
+  );
+  expect(href).toBeTruthy();
+  const link = page.locator("main").locator(`a[href="${href}"]`).first();
+  const name = (await link.innerText()).trim();
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
@@ -52,25 +66,7 @@ test("tools catalog opens a tool", async ({ page }) => {
   await expect(page).toHaveURL(/\/tools$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/tools/i);
   await expect(page.getByText(/Showing \d+ tools/)).toBeVisible();
-
-  const toolLink = page.locator("main").locator('a[href^="/tools/"]').filter({
-    hasText: /.+/,
-  });
-  const hrefs = await toolLink.evaluateAll((links) =>
-    links
-      .map((link) => link.getAttribute("href") || "")
-      .filter((href) => /^\/tools\/[^/]+$/.test(href)),
-  );
-  expect(hrefs.length).toBeGreaterThan(0);
-
-  const href = hrefs[0];
-  const name = (
-    await page.locator("main").locator(`a[href="${href}"]`).first().innerText()
-  ).trim();
-  await page.locator("main").locator(`a[href="${href}"]`).first().click();
-
-  await expect(page).toHaveURL(new RegExp(`${href}$`));
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await openFirstDetail(page, "tools");
 });
 
 test("stacks catalog opens a stack", async ({ page }) => {
@@ -82,22 +78,7 @@ test("stacks catalog opens a stack", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: /tech stacks/i }),
   ).toBeVisible();
   await expect(page.getByText(/Showing \d+–\d+ of \d+ stacks/)).toBeVisible();
-
-  const hrefs = await page.locator("main").locator('a[href^="/stacks/"]').evaluateAll((links) =>
-    links
-      .map((link) => link.getAttribute("href") || "")
-      .filter((href) => /^\/stacks\/[^/]+$/.test(href)),
-  );
-  expect(hrefs.length).toBeGreaterThan(0);
-
-  const href = hrefs[0];
-  const name = (
-    await page.locator("main").locator(`a[href="${href}"]`).first().innerText()
-  ).trim();
-  await page.locator("main").locator(`a[href="${href}"]`).first().click();
-
-  await expect(page).toHaveURL(new RegExp(`${href}$`));
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+  await openFirstDetail(page, "stacks");
 });
 
 test("compare opens a price comparison", async ({ page }) => {

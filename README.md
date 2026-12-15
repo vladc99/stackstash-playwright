@@ -2,7 +2,7 @@
 
 End-to-end tests for the public [Stackstash](https://stackstash.dev) site.
 
-The tests run in Chromium against the deployed site. They do not start the app or call anything other than pages on that site.
+Browser tests run in Chromium against the deployed site. API tests call the same public origin with Playwright's request API. Nothing here starts the app or uses a signed-in session.
 
 ## Setup
 
@@ -17,7 +17,13 @@ npx playwright install chromium
 npm test
 ```
 
-Headed:
+API tests only:
+
+```bash
+npm run test:api
+```
+
+Headed browser tests:
 
 ```bash
 npm run test:headed
@@ -36,3 +42,10 @@ PLAYWRIGHT_BASE_URL=https://stackstash.dev npm test
 - Browsing the tools catalog from the header and opening a tool
 - Browsing stacks from the header and opening a stack
 - Opening the compare index and a price comparison
+
+API tests, with no account:
+
+- `GET /api/catalog`
+- `GET /api/tools/check-name`
+- `POST /api/stacks/estimate`
+- `GET /api/auth/me` while signed out
